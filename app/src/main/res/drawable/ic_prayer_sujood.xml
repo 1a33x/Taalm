@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Subtle prayer rug ground line -->
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M2,19.4 L22,19.4 C22.33,19.4 22.6,19.67 22.6,20 C22.6,20.33 22.33,20.6 22,20.6 L2,20.6 C1.67,20.6 1.4,20.33 1.4,20 C1.4,19.67 1.67,19.4 2,19.4 Z" />
+    <!-- Clay Turbah (التربة) beneath the forehead -->
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M17.2,17.9 L20.8,17.9 C21.13,17.9 21.4,18.17 21.4,18.5 C21.4,18.83 21.13,19.1 20.8,19.1 L17.2,19.1 C16.87,19.1 16.6,18.83 16.6,18.5 C16.6,18.17 16.87,17.9 17.2,17.9 Z" />
+    <!-- Head resting peacefully in Sujood toward the Turbah -->
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M18.3,13.1 A2.35,2.35 0 1,1 18.29,13.1 Z" />
+    <!-- Prostrating body (arched back, folded knees, feet behind, palm on floor) -->
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M4.1,18.8 C3.1,18.8 2.6,18.0 2.9,17.1 L3.9,14.3 C4.3,13.1 4.9,11.6 5.9,10.5 C7.1,9.2 8.9,8.7 10.6,9.5 C12.4,10.3 14.3,12.2 15.8,14.2 L16.3,14.9 C16.7,15.5 16.6,16.3 16.0,16.8 C15.7,17.0 15.4,17.2 15.4,17.6 C15.4,18.2 14.9,18.8 14.2,18.8 L12.3,18.8 C11.7,18.8 11.3,18.3 11.3,17.8 C11.3,17.2 11.7,16.8 12.3,16.8 L13.1,16.8 C12.1,15.4 10.7,13.9 9.5,13.3 C8.9,13.0 8.5,13.4 8.5,14.0 L8.5,16.4 L10.2,16.8 C10.7,16.9 11.0,17.4 10.9,18.0 C10.8,18.5 10.3,18.8 9.8,18.8 Z" />
+</vector>

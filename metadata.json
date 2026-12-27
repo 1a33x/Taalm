@@ -1,0 +1,6 @@
+{
+  "name": "تعلم",
+  "description": "تطبيق شامل لتعليم القرآن الكريم بالصوت والتفسير الميسر، وتعليم الأطفال الصلاة والوضوء بالطريقة الشيعية واللغة العربية مع اختبارات تفاعلية ودعم بدون إنترنت. صنع بواسطة 1a33x",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

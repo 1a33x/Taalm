@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Prayer rug ground line -->
+    <path
+        android:pathData="M2,19.8 L22,19.8"
+        android:strokeWidth="1.5"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round" />
+    <!-- Turbah beneath forehead -->
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M17.2,18.0 L20.8,18.0 C21.1,18.0 21.3,18.2 21.3,18.5 C21.3,18.8 21.1,19.0 20.8,19.0 L17.2,19.0 C16.9,19.0 16.7,18.8 16.7,18.5 C16.7,18.2 16.9,18.0 17.2,18.0 Z" />
+    <!-- Head outline -->
+    <path
+        android:pathData="M18.3,13.4 A2.05,2.05 0 1,1 18.29,13.4 Z"
+        android:strokeWidth="1.55"
+        android:strokeColor="#FF000000" />
+    <!-- Prostrating body outline -->
+    <path
+        android:pathData="M3.6,17.8 L5.3,13.0 C6.2,10.6 8.3,9.3 10.6,10.3 C12.4,11.1 14.2,13.0 15.7,15.2 L14.5,17.8 L11.8,17.8 M8.0,13.2 L8.0,17.8 L3.6,17.8"
+        android:strokeWidth="1.55"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

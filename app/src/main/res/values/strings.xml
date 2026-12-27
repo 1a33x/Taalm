@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">تعلم</string>
+    <string name="reminder_channel_name">تذكير الحفظ اليومي</string>
+    <string name="reminder_channel_desc">إشعارات يومية لطيفة لتثبيت حفظ القرآن الكريم ومراجعة الدروس</string>
+    <string name="reminder_notif_title">وقت المراجعة مع تعلم</string>
+    <string name="reminder_notif_body">لحظات نورانية اليوم لتثبيت حفظك وقراءة آيات من القرآن الكريم</string>
+</resources>
