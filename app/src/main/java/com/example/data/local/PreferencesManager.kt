@@ -33,7 +33,7 @@ data class UserPrefs(
     val prayerStepsDone: Set<Int> = emptySet(),
     val lettersPracticed: Set<String> = emptySet(),
     val useNaturalVoice: Boolean = true,
-    val teacherVoiceName: String = "Kore"
+    val teacherVoiceName: String = "hamed"
 )
 
 class PreferencesManager(private val context: Context) {
@@ -79,7 +79,7 @@ class PreferencesManager(private val context: Context) {
             prayerStepsDone = p[Keys.PRAYER_DONE]?.mapNotNull { it.toIntOrNull() }?.toSet() ?: emptySet(),
             lettersPracticed = p[Keys.LETTERS_PRACTICED] ?: emptySet(),
             useNaturalVoice = p[Keys.USE_NATURAL_VOICE] ?: true,
-            teacherVoiceName = p[Keys.TEACHER_VOICE_NAME] ?: "Kore"
+            teacherVoiceName = p[Keys.TEACHER_VOICE_NAME] ?: "hamed"
         )
     }
 

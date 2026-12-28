@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.R
+import com.example.audio.arabicLetterSpeechText
 import com.example.data.model.ArabicKidsData
 import com.example.data.model.ArabicLetter
 import com.example.i18n.AppLanguage
@@ -112,7 +113,7 @@ fun ArabicKidsScreen(
         sparkleTrigger++
         val pitch = 0.85 + ((index % 7) * 0.08)
         onPopChime(pitch)
-        onSpeak("${item.nameAr}. ${item.exampleAr}", "ar")
+        onSpeak(arabicLetterSpeechText(item), "ar")
         onLetterPracticed(item.letter)
     }
 
@@ -292,7 +293,7 @@ fun ArabicKidsScreen(
                             onHearMain = {
                                 sparkleTrigger++
                                 onPopChime(1.08)
-                                onSpeak("${selectedLetter.nameAr}، ${selectedLetter.exampleAr}", "ar")
+                                onSpeak(arabicLetterSpeechText(selectedLetter), "ar")
                             },
                             onHearVowel = { form ->
                                 sparkleTrigger++

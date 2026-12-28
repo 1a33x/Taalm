@@ -54,6 +54,8 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -112,7 +114,8 @@ fun SurahReaderScreen(
     onDeleteAudio: () -> Unit,
     onToggleBookmark: (SurahEntity, AyahEntity, Boolean) -> Unit,
     onFontSizeChange: (Float) -> Unit,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    onClearDownloadMessage: () -> Unit = {}
 ) {
     BackHandler(onBack = onBack)
 
@@ -145,7 +148,18 @@ fun SurahReaderScreen(
         AvailableReciters.firstOrNull { it.id == reciterId } ?: AvailableReciters.first()
     }
 
+    val snackbarHostState = remember { SnackbarHostState() }
+    LaunchedEffect(readerState.downloadMessage) {
+        val msg = readerState.downloadMessage
+        if (!msg.isNullOrBlank()) {
+            val display = if (msg == "ok") strings.audioDownloaded else "تعذّر التحميل: $msg"
+            snackbarHostState.showSnackbar(display)
+            onClearDownloadMessage()
+        }
+    }
+
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {

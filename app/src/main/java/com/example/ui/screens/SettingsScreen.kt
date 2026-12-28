@@ -24,13 +24,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Man
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Woman
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -68,7 +71,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import com.example.audio.AvailableTeacherVoices
+import com.example.audio.AvailableNarrationVoices
+import com.example.audio.narrationVoiceById
 import com.example.data.local.UserPrefs
 import com.example.data.model.AvailableReciters
 import com.example.i18n.AppLanguage
@@ -90,8 +94,8 @@ fun SettingsScreen(
     onSelectTheme: (ThemeMode) -> Unit,
     onSelectReciter: (String) -> Unit,
     onToggleNaturalVoice: (Boolean) -> Unit,
-    onSelectTeacherVoice: (String) -> Unit,
-    onPreviewTeacherVoice: () -> Unit,
+    onSelectNarrationVoice: (String) -> Unit,
+    onPreviewNarrationVoice: (String) -> Unit,
     onUpdateReminder: (enabled: Boolean, hour: Int, minute: Int) -> Unit,
     onSendTestNotification: () -> Unit,
     onClearAllAudio: () -> Unit,
@@ -255,8 +259,9 @@ fun SettingsScreen(
                 }
             }
 
-            // Natural Live Teacher Voice Card (Gemini Live TTS)
+            // Clear Offline Natural Narration Voices Card (3 Male + 3 Female)
             item {
+                val activeVoice = narrationVoiceById(prefs.teacherVoiceName)
                 SettingsCard(title = strings.naturalVoiceTitle, icon = Icons.Filled.RecordVoiceOver) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -275,41 +280,97 @@ fun SettingsScreen(
                             modifier = Modifier.testTag("settings_natural_voice_switch")
                         )
                     }
-                    if (prefs.useNaturalVoice) {
-                        Spacer(modifier = Modifier.height(10.dp))
-                        AvailableTeacherVoices.forEach { v ->
+                    Spacer(modifier = Modifier.height(10.dp))
+                    AvailableNarrationVoices.forEach { voice ->
+                        val isSelected = activeVoice.id == voice.id
+                        val voiceName = when (lang) {
+                            AppLanguage.EN -> voice.nameEn
+                            AppLanguage.FA -> voice.nameFa
+                            AppLanguage.AR -> voice.nameAr
+                        }
+                        val voiceDesc = when (lang) {
+                            AppLanguage.EN -> voice.descEn
+                            AppLanguage.FA -> voice.descFa
+                            AppLanguage.AR -> voice.descAr
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (isSelected)
+                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                            else
+                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f),
+                            border = if (isSelected)
+                                BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.6f))
+                            else null,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp)
+                                .clickable { onSelectNarrationVoice(voice.id) }
+                                .testTag("settings_voice_${voice.id}")
+                        ) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable { onSelectTeacherVoice(v.id) }
-                                    .padding(vertical = 4.dp),
+                                    .padding(horizontal = 8.dp, vertical = 4.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 RadioButton(
-                                    selected = prefs.teacherVoiceName == v.id,
-                                    onClick = { onSelectTeacherVoice(v.id) }
+                                    selected = isSelected,
+                                    onClick = { onSelectNarrationVoice(voice.id) }
                                 )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(
-                                    text = when (lang) {
-                                        AppLanguage.EN -> v.labelEn
-                                        AppLanguage.FA -> v.labelFa
-                                        AppLanguage.AR -> v.labelAr
+                                Icon(
+                                    imageVector = if (voice.isMale) Icons.Filled.Man else Icons.Filled.Woman,
+                                    contentDescription = voiceName,
+                                    tint = if (voice.isMale)
+                                        MaterialTheme.colorScheme.primary
+                                    else
+                                        MaterialTheme.colorScheme.tertiary,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = voiceName,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                    )
+                                    Text(
+                                        text = voiceDesc,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                IconButton(
+                                    onClick = {
+                                        onSelectNarrationVoice(voice.id)
+                                        onPreviewNarrationVoice(voice.id)
                                     },
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
+                                    modifier = Modifier.testTag("settings_voice_play_${voice.id}")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.VolumeUp,
+                                        contentDescription = strings.listenStep,
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                }
                             }
                         }
-                        Spacer(modifier = Modifier.height(6.dp))
-                        OutlinedButton(
-                            onClick = onPreviewTeacherVoice,
-                            shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("settings_preview_voice_btn")
-                        ) {
-                            Text(strings.listenStep)
-                        }
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    OutlinedButton(
+                        onClick = { onPreviewNarrationVoice(activeVoice.id) },
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("settings_preview_voice_btn")
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.VolumeUp,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(strings.listenStep)
                     }
                 }
             }

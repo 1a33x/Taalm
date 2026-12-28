@@ -86,8 +86,8 @@ class TaallamViewModel(
         }
         viewModelScope.launch {
             userPrefs.collect { p ->
-                container.speechAndSound.useNaturalLiveVoice = p.useNaturalVoice
-                container.speechAndSound.selectedTeacherVoice = p.teacherVoiceName
+                container.speechAndSound.useClearOnlineVoice = p.useNaturalVoice
+                container.speechAndSound.selectedVoiceId = p.teacherVoiceName
             }
         }
         viewModelScope.launch {
@@ -101,7 +101,12 @@ class TaallamViewModel(
             _cachedAudioBytes.value = container.quranRepository.totalCachedAudioBytes() +
                 container.speechAndSound.cachedVoiceBytes()
             _cachedAyahsForQuiz.value = container.quranRepository.getAllCachedAyahs()
+            _voicePreloadDone.value = container.speechAndSound.areAllArabicLettersCached()
         }
+    }
+
+    fun clearDownloadMessage() {
+        _readerState.update { it.copy(downloadMessage = null) }
     }
 
     fun openSurah(surah: SurahEntity, forceRefresh: Boolean = false) {
@@ -242,16 +247,17 @@ class TaallamViewModel(
     }
 
     // Worship & Kids Audio/Progress helpers
-    fun speak(text: String, localeTag: String = "ar") = container.speechAndSound.speak(text, localeTag)
+    fun speak(text: String, localeTag: String = "ar", overrideVoiceId: String? = null) =
+        container.speechAndSound.speak(text, localeTag, overrideVoiceId)
     fun playRealReciterClip(url: String, fallbackText: String) = container.speechAndSound.playRealReciterClip(url, fallbackText)
     fun stopSpeaking() = container.speechAndSound.stopSpeaking()
     fun setUseNaturalVoice(enabled: Boolean) {
-        container.speechAndSound.useNaturalLiveVoice = enabled
+        container.speechAndSound.useClearOnlineVoice = enabled
         viewModelScope.launch { container.preferences.setUseNaturalVoice(enabled) }
     }
-    fun setTeacherVoice(voiceName: String) {
-        container.speechAndSound.selectedTeacherVoice = voiceName
-        viewModelScope.launch { container.preferences.setTeacherVoiceName(voiceName) }
+    fun setNarrationVoice(voiceId: String) {
+        container.speechAndSound.selectedVoiceId = voiceId
+        viewModelScope.launch { container.preferences.setTeacherVoiceName(voiceId) }
     }
     fun clearVoiceError() = container.speechAndSound.clearError()
     fun preloadArabicVoices() {
@@ -262,8 +268,9 @@ class TaallamViewModel(
                 _voicePreloadProgress.value = done to total
             }
             _voicePreloadProgress.value = null
-            if (res.isSuccess && (res.getOrNull() ?: 0) > 0) {
-                _voicePreloadDone.value = true
+            val allDone = container.speechAndSound.areAllArabicLettersCached()
+            _voicePreloadDone.value = allDone
+            if (allDone || (res.isSuccess && (res.getOrNull() ?: 0) == 28)) {
                 playSuccessChime()
             }
             refreshCachedStorageAndQuizPool()

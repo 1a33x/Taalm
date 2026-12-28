@@ -116,7 +116,10 @@ class QuranRepository(
                 val outFile = File(dir, "${ayah.globalNumber}.mp3")
                 if (!outFile.exists() || outFile.length() < 1024) {
                     val url = QuranApiService.audioUrl(reciterId, ayah.globalNumber)
-                    val request = Request.Builder().url(url).build()
+                    val request = Request.Builder()
+                        .url(url)
+                        .header("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/126.0.0.0 Mobile Safari/537.36")
+                        .build()
                     okHttpClient.newCall(request).execute().use { resp ->
                         if (!resp.isSuccessful) {
                             throw IllegalStateException("HTTP ${resp.code}")
@@ -126,7 +129,15 @@ class QuranRepository(
                         FileOutputStream(tmpFile).use { fos ->
                             body.byteStream().copyTo(fos)
                         }
-                        tmpFile.renameTo(outFile)
+                        if (!tmpFile.exists() || tmpFile.length() < 1024) {
+                            tmpFile.delete()
+                            throw IllegalStateException("Incomplete audio file")
+                        }
+                        if (outFile.exists()) outFile.delete()
+                        if (!tmpFile.renameTo(outFile)) {
+                            tmpFile.copyTo(outFile, overwrite = true)
+                            tmpFile.delete()
+                        }
                     }
                 }
                 totalBytes += outFile.length()

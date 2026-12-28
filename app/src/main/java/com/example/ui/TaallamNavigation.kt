@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
+import com.example.audio.VOICE_PREVIEW_TEXT
 import com.example.data.local.SurahEntity
 import com.example.i18n.LocalAppStrings
 import com.example.ui.screens.ArabicKidsScreen
@@ -113,9 +114,9 @@ fun TaallamMainApp(
             onSelectTheme = viewModel::setThemeMode,
             onSelectReciter = viewModel::setReciter,
             onToggleNaturalVoice = viewModel::setUseNaturalVoice,
-            onSelectTeacherVoice = viewModel::setTeacherVoice,
-            onPreviewTeacherVoice = {
-                viewModel.speak("السلام عليكم يا بطل، أهلاً بك في تطبيق تعلم!", prefs.language.ttsLocaleTag)
+            onSelectNarrationVoice = viewModel::setNarrationVoice,
+            onPreviewNarrationVoice = { voiceId ->
+                viewModel.speak(VOICE_PREVIEW_TEXT, "ar", overrideVoiceId = voiceId)
             },
             onUpdateReminder = viewModel::setReminder,
             onSendTestNotification = viewModel::sendTestNotification,
@@ -152,7 +153,8 @@ fun TaallamMainApp(
             onDeleteAudio = { viewModel.deleteSurahAudio(prefs.reciterId, currentSurah.number) },
             onToggleBookmark = viewModel::toggleBookmark,
             onFontSizeChange = viewModel::setFontSizeScale,
-            onRetry = { viewModel.openSurah(currentSurah, forceRefresh = true) }
+            onRetry = { viewModel.openSurah(currentSurah, forceRefresh = true) },
+            onClearDownloadMessage = viewModel::clearDownloadMessage
         )
         return
     }
@@ -298,7 +300,7 @@ fun TaallamMainApp(
                             prayerStepsDone = prefs.prayerStepsDone,
                             isSpeaking = isSpeaking,
                             isLoadingVoice = isLoadingVoice,
-                            onListenText = viewModel::speak,
+                            onListenText = { text, locale -> viewModel.speak(text, locale) },
                             onPlayRealClip = viewModel::playRealReciterClip,
                             onStopVoice = viewModel::stopSpeaking,
                             onMarkWuduStep = viewModel::markWuduStep,
@@ -312,7 +314,7 @@ fun TaallamMainApp(
                             voicePreloadProgress = voicePreloadProgress,
                             voicePreloadDone = voicePreloadDone,
                             onPreloadVoices = viewModel::preloadArabicVoices,
-                            onSpeak = viewModel::speak,
+                            onSpeak = { text, locale -> viewModel.speak(text, locale) },
                             onPopChime = viewModel::playPopChime,
                             onSuccessChime = viewModel::playSuccessChime,
                             onWrongChime = viewModel::playGentleWrong,

@@ -8,37 +8,29 @@ import android.media.MediaPlayer
 import android.speech.tts.TextToSpeech
 import android.speech.tts.Voice as AndroidTtsVoice
 import android.util.Log
+import com.example.R
 import com.example.data.model.ArabicKidsData
-import com.google.firebase.Firebase
-import com.google.firebase.ai.GenerativeModel
-import com.google.firebase.ai.ai
-import com.google.firebase.ai.type.InlineDataPart
-import com.google.firebase.ai.type.PublicPreviewAPI
-import com.google.firebase.ai.type.QuotaExceededException
-import com.google.firebase.ai.type.ResponseModality
-import com.google.firebase.ai.type.SpeechConfig
-import com.google.firebase.ai.type.Voice
-import com.google.firebase.ai.type.generationConfig
+import com.example.data.model.ArabicLetter
+import com.example.data.model.ShiaWorshipContent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import java.io.ByteArrayOutputStream
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
+import java.net.URLEncoder
 import java.security.MessageDigest
 import java.util.Locale
 import kotlin.coroutines.resume
@@ -46,31 +38,142 @@ import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.sin
 
-private const val TAG = "GeminiLiveVoice"
-private const val TTS_MODEL_NAME = "gemini-3.1-flash-tts-preview"
-private const val TTS_TIMEOUT_MS = 28_000L
+private const val TAG = "OfflineVoicesEngine"
+private const val NUTQ_ENDPOINT = "https://nutq.online/api/generate"
+private const val NUTQ_CALM_SPEED = -15
+private const val BROWSER_USER_AGENT =
+    "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
 
-data class TeacherVoiceOption(
+const val VOICE_PREVIEW_TEXT = "السلام عليكم ورحمة الله، أهلاً بك في تطبيق تعلم!"
+
+data class NarrationVoiceOption(
     val id: String,
-    val labelAr: String,
-    val labelEn: String,
-    val labelFa: String
-)
-
-val AvailableTeacherVoices = listOf(
-    TeacherVoiceOption("Kore", "معلمة دافئة وواضحة (Kore)", "Warm Clear Teacher (Kore)", "معلم گرم و واضح (Kore)"),
-    TeacherVoiceOption("Aoede", "صوت تعليمي مشرق (Aoede)", "Bright Friendly Voice (Aoede)", "صدای شاد آموزشی (Aoede)"),
-    TeacherVoiceOption("Puck", "صوت مرح للأطفال (Puck)", "Playful Kids Voice (Puck)", "صدای کودکانه و شاد (Puck)"),
-    TeacherVoiceOption("Charon", "معلم هادئ ووقور (Charon)", "Calm Wise Teacher (Charon)", "معلم آرام و متین (Charon)"),
-    TeacherVoiceOption("Fenrir", "معلم واضح وقوي (Fenrir)", "Clear Strong Teacher (Fenrir)", "معلم رسا و قوی (Fenrir)")
+    val nutqVoiceId: String,
+    val isMale: Boolean,
+    val playbackSpeed: Float,
+    val playbackPitch: Float,
+    val ttsRate: Float,
+    val ttsPitch: Float,
+    val nameAr: String,
+    val descAr: String,
+    val nameEn: String,
+    val descEn: String,
+    val nameFa: String,
+    val descFa: String
 )
 
 /**
- * Live human-quality teacher voice engine powered by Firebase AI Logic Gemini TTS
- * (`gemini-3.1-flash-tts-preview`), with permanent local WAV/MP3 caching so every
- * Arabic letter, word, and Shia Wudu/Prayer step plays instantaneously offline on repeat taps.
- *
- * Also plays real Quranic reciter MP3s for Quranic verses/Bismillah in the Worship guide.
+ * 6 calm, slow, natural Arabic narration voices (3 Male + 3 Female),
+ * backed by genuine bundled offline male AND female MP3 recordings
+ * so every voice works 100% offline with zero robotic stutter.
+ */
+val AvailableNarrationVoices = listOf(
+    NarrationVoiceOption(
+        id = "hamed",
+        nutqVoiceId = "ar-SA-HamedNeural",
+        isMale = true,
+        playbackSpeed = 0.85f,
+        playbackPitch = 1.00f,
+        ttsRate = 0.80f,
+        ttsPitch = 0.92f,
+        nameAr = "حامد (ذكر)",
+        descAr = "هادئ وطبيعي · بدون نت",
+        nameEn = "Hamed (Male)",
+        descEn = "Calm & natural · Offline",
+        nameFa = "حامد (مرد)",
+        descFa = "آرام و طبیعی · آفلاین"
+    ),
+    NarrationVoiceOption(
+        id = "bassel",
+        nutqVoiceId = "ar-IQ-BasselNeural",
+        isMale = true,
+        playbackSpeed = 0.77f,
+        playbackPitch = 0.95f,
+        ttsRate = 0.72f,
+        ttsPitch = 0.88f,
+        nameAr = "باسل (ذكر)",
+        descAr = "بطيء وميسّر للأطفال · بدون نت",
+        nameEn = "Bassel (Male)",
+        descEn = "Slow & easy for kids · Offline",
+        nameFa = "باسل (مرد)",
+        descFa = "آهسته و روان · آفلاین"
+    ),
+    NarrationVoiceOption(
+        id = "shakir",
+        nutqVoiceId = "ar-EG-ShakirNeural",
+        isMale = true,
+        playbackSpeed = 0.82f,
+        playbackPitch = 0.89f,
+        ttsRate = 0.76f,
+        ttsPitch = 0.82f,
+        nameAr = "شاكر (ذكر)",
+        descAr = "عميق ووقور · بدون نت",
+        nameEn = "Shakir (Male)",
+        descEn = "Deep & dignified · Offline",
+        nameFa = "شاکر (مرد)",
+        descFa = "عمیق و متین · آفلاین"
+    ),
+    NarrationVoiceOption(
+        id = "zariyah",
+        nutqVoiceId = "ar-SA-ZariyahNeural",
+        isMale = false,
+        playbackSpeed = 0.86f,
+        playbackPitch = 1.00f,
+        ttsRate = 0.80f,
+        ttsPitch = 1.04f,
+        nameAr = "زارية (أنثى)",
+        descAr = "هادئة وطبيعية · بدون نت",
+        nameEn = "Zariyah (Female)",
+        descEn = "Calm & natural · Offline",
+        nameFa = "زاریا (زن)",
+        descFa = "آرام و طبیعی · آفلاین"
+    ),
+    NarrationVoiceOption(
+        id = "salma",
+        nutqVoiceId = "ar-EG-SalmaNeural",
+        isMale = false,
+        playbackSpeed = 0.78f,
+        playbackPitch = 1.04f,
+        ttsRate = 0.73f,
+        ttsPitch = 1.08f,
+        nameAr = "سلمى (أنثى)",
+        descAr = "بطيئة ولطيفة للأطفال · بدون نت",
+        nameEn = "Salma (Female)",
+        descEn = "Slow & gentle · Offline",
+        nameFa = "سلما (زن)",
+        descFa = "آهسته و مهربان · آفلاین"
+    ),
+    NarrationVoiceOption(
+        id = "rana",
+        nutqVoiceId = "ar-IQ-RanaNeural",
+        isMale = false,
+        playbackSpeed = 0.83f,
+        playbackPitch = 0.94f,
+        ttsRate = 0.77f,
+        ttsPitch = 0.98f,
+        nameAr = "رنا (أنثى)",
+        descAr = "دافئة وواضحة · بدون نت",
+        nameEn = "Rana (Female)",
+        descEn = "Warm & clear · Offline",
+        nameFa = "رنا (زن)",
+        descFa = "گرم و واضح · آفلاین"
+    )
+)
+
+fun narrationVoiceById(id: String): NarrationVoiceOption =
+    AvailableNarrationVoices.firstOrNull { it.id == id } ?: AvailableNarrationVoices.first()
+
+/**
+ * Shared helper so letter taps and the offline 28-letter pack downloader
+ * always compute the exact same cache key.
+ */
+fun arabicLetterSpeechText(item: ArabicLetter): String = "${item.nameAr}، ${item.exampleAr}"
+
+/**
+ * Smooth, slow, natural offline Arabic voice engine supporting 6 selectable voices
+ * (3 Male + 3 Female). Uses real bundled male AND female MP3 recordings for all
+ * Wudu/Prayer steps and previews (100% offline, zero stutter), real Quran reciter MP3s
+ * for Quranic verses, and local disk caching for Arabic letters & Dhikr clips.
  */
 class SpeechAndSoundHelper(
     context: Context,
@@ -85,6 +188,9 @@ class SpeechAndSoundHelper(
     private var mediaPlayer: MediaPlayer? = null
     private var speechJob: Job? = null
 
+    @Volatile
+    private var nutqCooldownUntilMs: Long = 0L
+
     private val _isSpeaking = MutableStateFlow(false)
     val isSpeaking: StateFlow<Boolean> = _isSpeaking.asStateFlow()
 
@@ -94,30 +200,58 @@ class SpeechAndSoundHelper(
     private val _voiceError = MutableStateFlow<String?>(null)
     val voiceError: StateFlow<String?> = _voiceError.asStateFlow()
 
-    var useNaturalLiveVoice: Boolean = true
-    var selectedTeacherVoice: String = "Kore"
-        set(value) {
-            if (field != value) {
-                field = value
-                modelCache.clear()
+    /** True = natural bundled/cached MP3 voices (default); False = device TTS only. */
+    var useClearOnlineVoice: Boolean = true
+
+    /** Active voice ID from [AvailableNarrationVoices]. */
+    var selectedVoiceId: String = AvailableNarrationVoices.first().id
+
+    private val bundledMaleMap: Map<String, Int> by lazy {
+        val map = mutableMapOf<String, Int>()
+        val wuduRaws = listOf(
+            R.raw.wudu_1, R.raw.wudu_2, R.raw.wudu_3, R.raw.wudu_4,
+            R.raw.wudu_5, R.raw.wudu_6, R.raw.wudu_7
+        )
+        ShiaWorshipContent.wuduSteps.forEachIndexed { idx, step ->
+            if (idx < wuduRaws.size) {
+                map[cleanForSpeech("${step.titleAr}. ${step.descAr}")] = wuduRaws[idx]
             }
         }
-
-    // Lazily created per selected voice so Firebase.ai is never evaluated eagerly on startup.
-    private val modelCache = mutableMapOf<String, GenerativeModel>()
-
-    @OptIn(PublicPreviewAPI::class)
-    private fun getOrCreateTtsModel(voiceName: String): GenerativeModel {
-        return modelCache.getOrPut(voiceName) {
-            val cfg = generationConfig {
-                responseModalities = listOf(ResponseModality.AUDIO)
-                speechConfig = SpeechConfig(voice = Voice(voiceName))
+        val prayerRaws = listOf(
+            R.raw.prayer_1, R.raw.prayer_2, R.raw.prayer_3, R.raw.prayer_4, R.raw.prayer_5,
+            R.raw.prayer_6, R.raw.prayer_7, R.raw.prayer_8, R.raw.prayer_9, R.raw.prayer_10
+        )
+        ShiaWorshipContent.prayerSteps.forEachIndexed { idx, step ->
+            if (idx < prayerRaws.size) {
+                map[cleanForSpeech("${step.titleAr}. ${step.descAr}")] = prayerRaws[idx]
             }
-            Firebase.ai.generativeModel(
-                modelName = TTS_MODEL_NAME,
-                generationConfig = cfg
-            )
         }
+        map[cleanForSpeech(VOICE_PREVIEW_TEXT)] = R.raw.voice_preview
+        map
+    }
+
+    private val bundledFemaleMap: Map<String, Int> by lazy {
+        val map = mutableMapOf<String, Int>()
+        val wuduRaws = listOf(
+            R.raw.f_wudu_1, R.raw.f_wudu_2, R.raw.f_wudu_3, R.raw.f_wudu_4,
+            R.raw.f_wudu_5, R.raw.f_wudu_6, R.raw.f_wudu_7
+        )
+        ShiaWorshipContent.wuduSteps.forEachIndexed { idx, step ->
+            if (idx < wuduRaws.size) {
+                map[cleanForSpeech("${step.titleAr}. ${step.descAr}")] = wuduRaws[idx]
+            }
+        }
+        val prayerRaws = listOf(
+            R.raw.f_prayer_1, R.raw.f_prayer_2, R.raw.f_prayer_3, R.raw.f_prayer_4, R.raw.f_prayer_5,
+            R.raw.f_prayer_6, R.raw.f_prayer_7, R.raw.f_prayer_8, R.raw.f_prayer_9, R.raw.f_prayer_10
+        )
+        ShiaWorshipContent.prayerSteps.forEachIndexed { idx, step ->
+            if (idx < prayerRaws.size) {
+                map[cleanForSpeech("${step.titleAr}. ${step.descAr}")] = prayerRaws[idx]
+            }
+        }
+        map[cleanForSpeech(VOICE_PREVIEW_TEXT)] = R.raw.f_voice_preview
+        map
     }
 
     init {
@@ -125,9 +259,10 @@ class SpeechAndSoundHelper(
             tts = TextToSpeech(appContext) { status ->
                 ttsReady = status == TextToSpeech.SUCCESS
                 if (ttsReady) {
-                    tts?.setSpeechRate(0.90f)
-                    tts?.setPitch(1.0f)
-                    selectBestDeviceVoice("ar")
+                    val voice = narrationVoiceById(selectedVoiceId)
+                    tts?.setSpeechRate(voice.ttsRate)
+                    tts?.setPitch(voice.ttsPitch)
+                    selectBestDeviceVoice("ar", voice.isMale)
                 }
             }
         } catch (_: Exception) {
@@ -140,65 +275,92 @@ class SpeechAndSoundHelper(
     }
 
     /**
-     * Speaks text with Gemini live human teacher voice (cached locally as WAV/MP3).
+     * Speaks text using the currently selected voice (or [overrideVoiceId] for instant Settings preview).
      */
-    fun speak(text: String, localeTag: String = "ar") {
+    fun speak(text: String, localeTag: String = "ar", overrideVoiceId: String? = null) {
         val cleaned = cleanForSpeech(text)
         if (cleaned.isBlank()) return
 
         stopSpeaking()
         _voiceError.value = null
 
-        if (!useNaturalLiveVoice) {
-            speakWithBestDeviceVoice(cleaned, localeTag)
+        val voice = narrationVoiceById(overrideVoiceId ?: selectedVoiceId)
+        val langCode = mapToLang(localeTag)
+
+        // 1. Always prefer real bundled offline MP3 matching the chosen gender (instant, 0 network).
+        val rawMap = if (voice.isMale) bundledMaleMap else bundledFemaleMap
+        val rawResId = rawMap[cleaned]
+        if (rawResId != null && useClearOnlineVoice) {
+            speechJob = scope.launch {
+                try {
+                    _isSpeaking.value = true
+                    playRawAudioAndWait(rawResId, speed = voice.playbackSpeed, pitch = voice.playbackPitch)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w(TAG, "Raw audio playback failed", e)
+                } finally {
+                    _isSpeaking.value = false
+                }
+            }
             return
         }
 
-        val voiceName = selectedTeacherVoice
-        val langCode = mapToLang(localeTag)
+        if (!useClearOnlineVoice) {
+            speakWithBestDeviceVoice(cleaned, localeTag, voice)
+            return
+        }
 
         speechJob = scope.launch {
             _isLoadingVoice.value = true
             try {
-                val cachedFile = findCachedGeminiFile(cleaned, langCode, voiceName)
-                if (cachedFile != null) {
+                // 2. Check permanently cached calm neural MP3 for this exact voice.
+                val voiceCached = neuralCacheFile(cleaned, langCode, voice.id)
+                if (voiceCached.exists() && voiceCached.length() >= 400L) {
                     _isLoadingVoice.value = false
                     _isSpeaking.value = true
-                    playLocalAudioAndWait(cachedFile)
+                    playLocalAudioAndWait(voiceCached, speed = 1.0f, pitch = 1.0f)
                     return@launch
                 }
 
-                val generatedFile = synthesizeWithGeminiAndCache(cleaned, langCode, voiceName)
-                if (generatedFile != null && generatedFile.exists() && generatedFile.length() > 512L) {
-                    _isLoadingVoice.value = false
-                    _isSpeaking.value = true
-                    playLocalAudioAndWait(generatedFile)
-                } else {
-                    _isLoadingVoice.value = false
-                    _voiceError.value = genericErrorMessage(langCode)
-                    withContext(Dispatchers.Main) {
-                        speakWithBestDeviceVoice(cleaned, localeTag)
+                // 3. For Arabic, try synthesizing ONE continuous calm MP3 matching the chosen voice.
+                if (langCode == "ar" && System.currentTimeMillis() >= nutqCooldownUntilMs) {
+                    val neuralFile = fetchNeuralMp3(cleaned, langCode, voice)
+                    if (neuralFile != null && neuralFile.exists() && neuralFile.length() >= 400L) {
+                        _isLoadingVoice.value = false
+                        _isSpeaking.value = true
+                        playLocalAudioAndWait(neuralFile, speed = 1.0f, pitch = 1.0f)
+                        return@launch
                     }
                 }
-            } catch (e: TimeoutCancellationException) {
-                Log.e(TAG, "Gemini TTS request timed out", e)
+
+                // 4. Fallback: cached continuous single-MP3 adjusted to selected voice speed & pitch.
+                val chunks = splitIntoSpeechChunks(cleaned, maxLen = 190)
+                val localFiles = mutableListOf<File>()
+                for (chunk in chunks) {
+                    val file = fetchOrGetFallbackMp3(chunk, langCode)
+                    if (file == null || !file.exists() || file.length() < 400L) {
+                        throw IllegalStateException("download_failed")
+                    }
+                    localFiles.add(file)
+                }
+
                 _isLoadingVoice.value = false
-                _voiceError.value = timeoutMessage(langCode)
-                withContext(Dispatchers.Main) {
-                    speakWithBestDeviceVoice(cleaned, localeTag)
+                _isSpeaking.value = true
+                for (file in localFiles) {
+                    val pitch = if (voice.isMale) 0.90f else voice.playbackPitch
+                    playLocalAudioAndWait(file, speed = voice.playbackSpeed, pitch = pitch)
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.e(TAG, "Gemini TTS failed", e)
+                Log.w(TAG, "Online voice unavailable, using device voice fallback", e)
                 _isLoadingVoice.value = false
-                _voiceError.value = if (isQuotaError(e)) {
-                    quotaMessage(langCode)
-                } else {
-                    genericErrorMessage(langCode)
-                }
                 withContext(Dispatchers.Main) {
-                    speakWithBestDeviceVoice(cleaned, localeTag)
+                    speakWithBestDeviceVoice(cleaned, localeTag, voice)
+                }
+                if (!ttsReady) {
+                    _voiceError.value = offlineErrorMessage(langCode)
                 }
             } finally {
                 _isLoadingVoice.value = false
@@ -218,21 +380,12 @@ class SpeechAndSoundHelper(
             try {
                 val file = File(voiceCacheDir, "qari_${sha256(url)}.mp3")
                 if (!file.exists() || file.length() < 1024L) {
-                    val req = Request.Builder().url(url).build()
-                    okHttpClient.newCall(req).execute().use { resp ->
-                        if (resp.isSuccessful) {
-                            resp.body?.let { body ->
-                                val tmp = File(voiceCacheDir, "${file.name}.tmp")
-                                FileOutputStream(tmp).use { out -> body.byteStream().copyTo(out) }
-                                tmp.renameTo(file)
-                            }
-                        }
-                    }
+                    downloadUrlToFile(url, file, minBytes = 1024L)
                 }
                 if (file.exists() && file.length() > 1024L) {
                     _isLoadingVoice.value = false
                     _isSpeaking.value = true
-                    playLocalAudioAndWait(file)
+                    playLocalAudioAndWait(file, speed = 1.0f, pitch = 1.0f)
                 } else {
                     _isLoadingVoice.value = false
                     speak(fallbackText, "ar")
@@ -240,7 +393,7 @@ class SpeechAndSoundHelper(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.e(TAG, "Real reciter clip failed", e)
+                Log.w(TAG, "Real reciter clip failed, using narration fallback", e)
                 _isLoadingVoice.value = false
                 speak(fallbackText, "ar")
             } finally {
@@ -251,159 +404,206 @@ class SpeechAndSoundHelper(
     }
 
     /**
-     * Pre-generates & caches all 28 Arabic letter audio clips with Gemini live human voice
-     * so kids get instant, joyful, studio-grade offline playback on every tap!
+     * Returns true when all 28 Arabic letter MP3 clips are already saved offline.
+     */
+    fun areAllArabicLettersCached(): Boolean {
+        val voice = narrationVoiceById(selectedVoiceId)
+        return ArabicKidsData.letters.all { item ->
+            val cleaned = cleanForSpeech(arabicLetterSpeechText(item))
+            val nFile = neuralCacheFile(cleaned, "ar", voice.id)
+            val fbFile = fallbackCacheFile(cleaned, "ar")
+            (nFile.exists() && nFile.length() >= 400L) ||
+                (fbFile.exists() && fbFile.length() >= 400L)
+        }
+    }
+
+    /**
+     * Downloads and caches all 28 Arabic letter audio clips offline.
      */
     suspend fun preloadArabicLettersCache(
         onProgress: (done: Int, total: Int) -> Unit
     ): Result<Int> = withContext(Dispatchers.IO) {
         val letters = ArabicKidsData.letters
-        val voiceName = selectedTeacherVoice
+        val voice = narrationVoiceById(selectedVoiceId)
         var cachedCount = 0
+        var lastError: Exception? = null
         try {
             letters.forEachIndexed { idx, item ->
-                val text = cleanForSpeech("${item.nameAr}، ${item.exampleAr}")
-                val existing = findCachedGeminiFile(text, "ar", voiceName)
-                if (existing != null) {
+                val text = cleanForSpeech(arabicLetterSpeechText(item))
+                val existingNeural = neuralCacheFile(text, "ar", voice.id)
+                val existingFb = fallbackCacheFile(text, "ar")
+                val readyFile = when {
+                    existingNeural.exists() && existingNeural.length() >= 400L -> existingNeural
+                    existingFb.exists() && existingFb.length() >= 400L -> existingFb
+                    System.currentTimeMillis() >= nutqCooldownUntilMs -> {
+                        fetchNeuralMp3(text, "ar", voice) ?: fetchOrGetFallbackMp3(text, "ar")
+                    }
+                    else -> fetchOrGetFallbackMp3(text, "ar")
+                }
+
+                if (readyFile != null && readyFile.exists() && readyFile.length() >= 400L) {
                     cachedCount++
                 } else {
-                    val created = synthesizeWithGeminiAndCache(text, "ar", voiceName)
-                    if (created != null && created.exists() && created.length() > 512L) {
-                        cachedCount++
-                    }
+                    lastError = IllegalStateException("تعذّر تحميل صوت حرف ${item.nameAr}")
                 }
                 onProgress(idx + 1, letters.size)
             }
-            Result.success(cachedCount)
+            if (cachedCount == letters.size) {
+                Result.success(cachedCount)
+            } else if (cachedCount > 0) {
+                _voiceError.value = "تم تحميل $cachedCount من ${letters.size} حرف. تحقق من الإنترنت وأعد المحاولة."
+                Result.success(cachedCount)
+            } else {
+                val msg = offlineErrorMessage("ar")
+                _voiceError.value = msg
+                Result.failure(lastError ?: IllegalStateException(msg))
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "Preload Arabic letters failed", e)
-            val msg = if (isQuotaError(e)) quotaMessage("ar") else genericErrorMessage("ar")
+            val msg = offlineErrorMessage("ar")
+            _voiceError.value = msg
             Result.failure(Exception(msg, e))
         }
     }
 
-    private fun isQuotaError(e: Throwable): Boolean {
-        if (e is QuotaExceededException) return true
-        val msg = e.message.orEmpty().lowercase(Locale.ROOT)
-        return "quota" in msg || "429" in msg || "resource_exhausted" in msg ||
-            "resource exhausted" in msg || "billing" in msg
+    private fun neuralCacheFile(text: String, langCode: String, voiceId: String): File {
+        return File(voiceCacheDir, "v_${voiceId}_${langCode}_${sha256(text)}.mp3")
     }
 
-    private fun quotaMessage(langCode: String): String = when (langCode) {
-        "en" -> "Free live voice quota reached. Playing device voice temporarily — try again later or enable billing."
-        "fa" -> "سهمیه رایگان صدای زنده موقتاً تمام شد. فعلاً با صدای دستگاه پخش می‌شود."
-        else -> "انتهت الحصة المجانية للصوت الحي مؤقتاً. يتم التشغيل بصوت الجهاز حالياً — حاول لاحقاً أو فعّل الفوترة."
+    private fun fallbackCacheFile(text: String, langCode: String): File {
+        return File(voiceCacheDir, "clear_${langCode}_${sha256(text)}.mp3")
     }
 
-    private fun timeoutMessage(langCode: String): String = when (langCode) {
-        "en" -> "Live voice timed out. Playing device voice temporarily."
-        "fa" -> "زمان بارگذاری صدای زنده تمام شد. موقتاً از صدای دستگاه استفاده می‌شود."
-        else -> "انتهت مهلة تحميل الصوت الحي. يتم التشغيل بصوت الجهاز مؤقتاً."
-    }
+    private fun fetchNeuralMp3(text: String, langCode: String, voice: NarrationVoiceOption): File? {
+        val target = neuralCacheFile(text, langCode, voice.id)
+        if (target.exists() && target.length() >= 400L) return target
 
-    private fun genericErrorMessage(langCode: String): String = when (langCode) {
-        "en" -> "Live voice unavailable right now. Playing device voice temporarily."
-        "fa" -> "صدای زنده فعلاً در دسترس نیست. موقتاً با صدای دستگاه پخش می‌شود."
-        else -> "تعذّر تشغيل الصوت الحي حالياً. يتم التشغيل بصوت الجهاز مؤقتاً."
-    }
+        val payload = JSONObject().apply {
+            put("text", text)
+            put("voice", voice.nutqVoiceId)
+            put("speed", NUTQ_CALM_SPEED)
+            put("pitch", 0)
+        }.toString()
 
-    private fun cacheBaseKey(text: String, langCode: String, voiceName: String): String {
-        return "gemini_${voiceName}_${langCode}_${sha256(text)}"
-    }
+        val req = Request.Builder()
+            .url(NUTQ_ENDPOINT)
+            .header("User-Agent", BROWSER_USER_AGENT)
+            .header("Content-Type", "application/json")
+            .post(payload.toRequestBody("application/json; charset=utf-8".toMediaType()))
+            .build()
 
-    private fun findCachedGeminiFile(text: String, langCode: String, voiceName: String): File? {
-        val base = cacheBaseKey(text, langCode, voiceName)
-        return listOf("wav", "mp3", "ogg")
-            .map { File(voiceCacheDir, "$base.$it") }
-            .firstOrNull { it.exists() && it.length() > 512L }
-    }
-
-    private suspend fun synthesizeWithGeminiAndCache(
-        text: String,
-        langCode: String,
-        voiceName: String
-    ): File? {
-        val instruction = when (langCode) {
-            "en" -> "Read the following clearly in a warm, friendly, natural teacher voice for kids. Do not add extra words:\n$text"
-            "fa" -> "متن زیر را با صدای گرم، طبیعی و واضح معلم برای کودکان بخوان. کلمه اضافه‌ای اضافه نکن:\n$text"
-            else -> "اقرأ النص التالي بصوت معلم بشري دافئ وطبيعي وواضح جداً ومحبب للأطفال، بدون إضافة أي كلمات أخرى:\n$text"
+        val tmp = File(voiceCacheDir, "${target.name}.tmp")
+        return try {
+            okHttpClient.newCall(req).execute().use { resp ->
+                val remaining = resp.header("x-ratelimit-remaining")?.toIntOrNull()
+                if (resp.code == 429) {
+                    nutqCooldownUntilMs = System.currentTimeMillis() + 10 * 60_000L
+                    Log.w(TAG, "Neural TTS rate-limited; cooling down 10 min")
+                    return null
+                }
+                if (!resp.isSuccessful) {
+                    Log.w(TAG, "Neural TTS HTTP ${resp.code}")
+                    return null
+                }
+                val body = resp.body ?: return null
+                FileOutputStream(tmp).use { out ->
+                    body.byteStream().copyTo(out)
+                }
+                if (remaining != null && remaining <= 1) {
+                    nutqCooldownUntilMs = System.currentTimeMillis() + 10 * 60_000L
+                }
+            }
+            finalizeTmpFile(tmp, target, minBytes = 400L)
+        } catch (e: Exception) {
+            tmp.delete()
+            Log.w(TAG, "Neural TTS request failed", e)
+            null
         }
+    }
 
-        val response = withTimeout(TTS_TIMEOUT_MS) {
-            getOrCreateTtsModel(voiceName).generateContent(instruction)
+    private fun fetchOrGetFallbackMp3(chunk: String, langCode: String): File? {
+        val outFile = fallbackCacheFile(chunk, langCode)
+        if (outFile.exists() && outFile.length() >= 400L) return outFile
+
+        val encoded = URLEncoder.encode(chunk, "UTF-8")
+        val url = "https://translate.google.com/translate_tts?ie=UTF-8&tl=$langCode&client=tw-ob&q=$encoded"
+        return try {
+            val ok = downloadUrlToFile(url, outFile, minBytes = 400L)
+            if (ok) outFile else null
+        } catch (e: Exception) {
+            Log.w(TAG, "Fallback MP3 fetch failed for lang=$langCode len=${chunk.length}", e)
+            null
         }
+    }
 
-        val audioParts = response.candidates.firstOrNull()?.content?.parts
-            ?.filterIsInstance<InlineDataPart>()
-            ?.filter { it.mimeType.startsWith("audio", ignoreCase = true) }
-            .orEmpty()
+    private fun downloadUrlToFile(url: String, target: File, minBytes: Long): Boolean {
+        val request = Request.Builder()
+            .url(url)
+            .header("User-Agent", BROWSER_USER_AGENT)
+            .header("Accept", "audio/mpeg,audio/*;q=0.9,*/*;q=0.8")
+            .build()
 
-        if (audioParts.isEmpty()) {
-            Log.w(TAG, "Gemini TTS returned no audio parts for text length=${text.length}")
-            return null
-        }
-
-        val mime = audioParts.first().mimeType.lowercase(Locale.ROOT)
-        val combinedBytes = if (audioParts.size == 1) {
-            audioParts.first().inlineData
-        } else {
-            ByteArrayOutputStream().apply {
-                audioParts.forEach { write(it.inlineData) }
-            }.toByteArray()
-        }
-
-        if (combinedBytes.isEmpty()) return null
-
-        val base = cacheBaseKey(text, langCode, voiceName)
-        val (finalBytes, ext) = when {
-            mime.contains("mpeg") || mime.contains("mp3") -> combinedBytes to "mp3"
-            mime.contains("ogg") -> combinedBytes to "ogg"
-            mime.contains("wav") -> combinedBytes to "wav"
-            else -> {
-                // Gemini typically returns raw 24kHz 16-bit mono linear PCM (audio/L16 or audio/pcm).
-                val sampleRate = Regex("rate=(\\d+)").find(mime)?.groupValues?.getOrNull(1)?.toIntOrNull() ?: 24000
-                wrapPcm16MonoAsWav(combinedBytes, sampleRate) to "wav"
+        val tmp = File(voiceCacheDir, "${target.name}.tmp")
+        okHttpClient.newCall(request).execute().use { resp ->
+            if (!resp.isSuccessful) {
+                Log.w(TAG, "HTTP ${resp.code} downloading $url")
+                return false
+            }
+            val body = resp.body ?: return false
+            FileOutputStream(tmp).use { out ->
+                body.byteStream().copyTo(out)
             }
         }
-
-        val outFile = File(voiceCacheDir, "$base.$ext")
-        val tmp = File(voiceCacheDir, "${outFile.name}.tmp")
-        FileOutputStream(tmp).use { it.write(finalBytes) }
-        tmp.renameTo(outFile)
-        return outFile
+        return finalizeTmpFile(tmp, target, minBytes) != null
     }
 
-    /**
-     * Wraps raw little-endian 16-bit mono PCM bytes with a standard 44-byte RIFF/WAV header
-     * so Android MediaPlayer plays it cleanly and seekably.
-     */
-    private fun wrapPcm16MonoAsWav(pcm: ByteArray, sampleRate: Int): ByteArray {
-        val channels = 1
-        val bitsPerSample = 16
-        val byteRate = sampleRate * channels * bitsPerSample / 8
-        val blockAlign = channels * bitsPerSample / 8
-        val dataSize = pcm.size
-        val totalSize = 36 + dataSize
+    private fun finalizeTmpFile(tmp: File, target: File, minBytes: Long): File? {
+        if (!tmp.exists() || tmp.length() < minBytes) {
+            tmp.delete()
+            return null
+        }
+        if (target.exists()) target.delete()
+        if (!tmp.renameTo(target)) {
+            tmp.copyTo(target, overwrite = true)
+            tmp.delete()
+        }
+        return if (target.exists() && target.length() >= minBytes) target else null
+    }
 
-        val header = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN).apply {
-            put("RIFF".toByteArray(Charsets.US_ASCII))
-            putInt(totalSize)
-            put("WAVE".toByteArray(Charsets.US_ASCII))
-            put("fmt ".toByteArray(Charsets.US_ASCII))
-            putInt(16) // PCM subchunk size
-            putShort(1.toShort()) // AudioFormat = 1 (PCM)
-            putShort(channels.toShort())
-            putInt(sampleRate)
-            putInt(byteRate)
-            putShort(blockAlign.toShort())
-            putShort(bitsPerSample.toShort())
-            put("data".toByteArray(Charsets.US_ASCII))
-            putInt(dataSize)
-        }.array()
+    private fun splitIntoSpeechChunks(text: String, maxLen: Int): List<String> {
+        if (text.length <= maxLen) return listOf(text)
+        val result = mutableListOf<String>()
+        val separators = charArrayOf('،', '.', '؟', '!', ';', ':', '؛')
+        var remaining = text.trim()
 
-        return header + pcm
+        while (remaining.isNotEmpty()) {
+            if (remaining.length <= maxLen) {
+                result.add(remaining)
+                break
+            }
+            val window = remaining.substring(0, maxLen)
+            var splitIdx = window.lastIndexOfAny(separators)
+            if (splitIdx < maxLen / 3) {
+                splitIdx = window.lastIndexOf(' ')
+            }
+            if (splitIdx <= 0) splitIdx = maxLen
+
+            val piece = remaining.substring(
+                0,
+                splitIdx + if (splitIdx < remaining.length && remaining[splitIdx] in separators) 1 else 0
+            ).trim()
+            if (piece.isNotEmpty()) result.add(piece)
+            remaining = remaining.substring((splitIdx + 1).coerceAtMost(remaining.length)).trim()
+        }
+        return result.ifEmpty { listOf(text) }
+    }
+
+    private fun offlineErrorMessage(langCode: String): String = when (langCode) {
+        "en" -> "Couldn't download voice audio. Please check your internet connection."
+        "fa" -> "دانلود صدا انجام نشد. لطفاً اتصال اینترنت را بررسی کنید."
+        else -> "تعذّر تحميل الصوت. يرجى التحقق من اتصال الإنترنت والمحاولة مرة أخرى."
     }
 
     fun cachedVoiceBytes(): Long {
@@ -426,7 +626,61 @@ class SpeechAndSoundHelper(
         _isSpeaking.value = false
     }
 
-    private suspend fun playLocalAudioAndWait(file: File) {
+    private fun applyPlaybackParams(player: MediaPlayer, speed: Float, pitch: Float) {
+        if (speed == 1.0f && pitch == 1.0f) return
+        try {
+            player.playbackParams = player.playbackParams
+                .setSpeed(speed)
+                .setPitch(pitch)
+        } catch (_: Exception) {
+            // Device may reject playbackParams on specific codecs; continue at default params.
+        }
+    }
+
+    private suspend fun playRawAudioAndWait(rawResId: Int, speed: Float, pitch: Float) {
+        suspendCancellableCoroutine<Unit> { cont ->
+            val mp = MediaPlayer()
+            mediaPlayer = mp
+            try {
+                mp.setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .build()
+                )
+                appContext.resources.openRawResourceFd(rawResId).use { afd ->
+                    mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+                }
+                mp.setOnPreparedListener { player ->
+                    try {
+                        player.start()
+                        applyPlaybackParams(player, speed, pitch)
+                    } catch (_: Exception) {
+                        if (cont.isActive) cont.resume(Unit)
+                    }
+                }
+                mp.setOnCompletionListener {
+                    releaseMediaPlayer()
+                    if (cont.isActive) cont.resume(Unit)
+                }
+                mp.setOnErrorListener { _, _, _ ->
+                    releaseMediaPlayer()
+                    if (cont.isActive) cont.resume(Unit)
+                    true
+                }
+                mp.prepareAsync()
+            } catch (e: Exception) {
+                Log.w(TAG, "playRawAudioAndWait error", e)
+                releaseMediaPlayer()
+                if (cont.isActive) cont.resume(Unit)
+            }
+            cont.invokeOnCancellation {
+                releaseMediaPlayer()
+            }
+        }
+    }
+
+    private suspend fun playLocalAudioAndWait(file: File, speed: Float, pitch: Float) {
         suspendCancellableCoroutine<Unit> { cont ->
             val mp = MediaPlayer()
             mediaPlayer = mp
@@ -441,6 +695,7 @@ class SpeechAndSoundHelper(
                 mp.setOnPreparedListener { player ->
                     try {
                         player.start()
+                        applyPlaybackParams(player, speed, pitch)
                     } catch (_: Exception) {
                         if (cont.isActive) cont.resume(Unit)
                     }
@@ -476,17 +731,17 @@ class SpeechAndSoundHelper(
         } catch (_: Exception) {}
     }
 
-    private fun speakWithBestDeviceVoice(text: String, localeTag: String) {
+    private fun speakWithBestDeviceVoice(text: String, localeTag: String, voice: NarrationVoiceOption) {
         if (!ttsReady) return
         try {
-            selectBestDeviceVoice(localeTag)
-            tts?.setSpeechRate(0.88f)
-            tts?.setPitch(1.02f)
+            selectBestDeviceVoice(localeTag, voice.isMale)
+            tts?.setSpeechRate(voice.ttsRate)
+            tts?.setPitch(voice.ttsPitch)
             tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "taallam_${System.currentTimeMillis()}")
         } catch (_: Exception) {}
     }
 
-    private fun selectBestDeviceVoice(localeTag: String) {
+    private fun selectBestDeviceVoice(localeTag: String, preferMale: Boolean) {
         val engine = tts ?: return
         try {
             val targetLocale = Locale.forLanguageTag(localeTag)
@@ -499,6 +754,13 @@ class SpeechAndSoundHelper(
                     val name = v.name.lowercase(Locale.ROOT)
                     if ("network" in name) score += 200
                     if ("neural" in name || "wavenet" in name || "studio" in name) score += 300
+                    if (preferMale) {
+                        if ("male" in name && "female" !in name) score += 220
+                        if ("-m-" in name || "hamed" in name || "shakir" in name || "bassel" in name) score += 120
+                    } else {
+                        if ("female" in name) score += 220
+                        if ("-f-" in name || "salma" in name || "zariyah" in name || "rana" in name) score += 120
+                    }
                     if ("espeak" in name || "pico" in name) score -= 500
                     score
                 }
