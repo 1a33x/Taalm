@@ -44,7 +44,7 @@ private const val NUTQ_CALM_SPEED = -15
 private const val BROWSER_USER_AGENT =
     "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
 
-const val VOICE_PREVIEW_TEXT = "السلام عليكم ورحمة الله، أهلاً بك في تطبيق تعلم!"
+const val VOICE_PREVIEW_TEXT = "السلام عليكم ورحمة اللهُ، أهلاً بك في تطبيق تعلم!"
 
 data class NarrationVoiceOption(
     val id: String,
