@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.data.model.AdhkarAnimKind
@@ -84,8 +85,8 @@ fun AdhkarAmbientAnimation(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(140.dp)
-            .clip(RoundedCornerShape(22.dp))
+            .height(195.dp)
+            .clip(RoundedCornerShape(24.dp))
             .background(bg)
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
@@ -94,6 +95,7 @@ fun AdhkarAmbientAnimation(
             val cx = w / 2f
             val cy = h / 2f
 
+            scale(scale = 1.24f, pivot = Offset(cx, cy)) {
             when (kind) {
                 AdhkarAnimKind.MORNING_EVENING -> {
                     // Golden rising sun on right + glowing crescent moon on left
@@ -194,6 +196,7 @@ fun AdhkarAmbientAnimation(
                     )
                 }
             }
+            }
         }
     }
 }
@@ -229,14 +232,15 @@ fun GhuslStepAnimation(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(200.dp)
-            .clip(RoundedCornerShape(22.dp))
+            .height(305.dp)
+            .clip(RoundedCornerShape(24.dp))
             .background(Brush.verticalGradient(listOf(bgTop, bgBottom)))
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val cx = size.width / 2f
             val cy = size.height / 2f
 
+            scale(scale = 1.40f, pivot = Offset(cx, cy)) {
             drawCircle(water.copy(alpha = 0.14f), 68f * pulse, Offset(cx, cy + 16f))
 
             when (type) {
@@ -289,6 +293,7 @@ fun GhuslStepAnimation(
                     drawCircle(GoldBright.copy(alpha = 0.7f * pulse), 7f, Offset(cx, cy - 80f))
                 }
             }
+            }
         }
     }
 }
@@ -324,14 +329,15 @@ fun TayammumStepAnimation(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(200.dp)
-            .clip(RoundedCornerShape(22.dp))
+            .height(305.dp)
+            .clip(RoundedCornerShape(24.dp))
             .background(Brush.verticalGradient(listOf(bgTop, bgBottom)))
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val cx = size.width / 2f
             val cy = size.height / 2f
 
+            scale(scale = 1.40f, pivot = Offset(cx, cy)) {
             when (type) {
                 TayammumAnimType.INTENTION -> {
                     drawCircle(earth.copy(alpha = 0.20f * pulse), 64f, Offset(cx, cy))
@@ -416,6 +422,7 @@ fun TayammumStepAnimation(
                     )
                 }
             }
+            }
         }
     }
 }
@@ -426,7 +433,7 @@ fun TayammumStepAnimation(
 @Composable
 fun InvalidatorBadgeAnimation(
     type: InvalidatorAnimType,
-    size: Dp = 56.dp
+    size: Dp = 74.dp
 ) {
     val infinite = rememberInfiniteTransition(label = "inv_anim")
     val t by infinite.animateFloat(
@@ -498,7 +505,7 @@ fun InvalidatorBadgeAnimation(
 @Composable
 fun PillarEmblemAnimation(
     type: PillarAnimType,
-    size: Dp = 64.dp
+    size: Dp = 86.dp
 ) {
     val infinite = rememberInfiniteTransition(label = "pillar_anim")
     val t by infinite.animateFloat(

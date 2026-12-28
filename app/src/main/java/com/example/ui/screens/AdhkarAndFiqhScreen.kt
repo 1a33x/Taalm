@@ -773,7 +773,7 @@ private fun InvalidatorCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            InvalidatorBadgeAnimation(type = item.anim, size = 56.dp)
+            InvalidatorBadgeAnimation(type = item.anim, size = 74.dp)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "${item.id}. ${item.title(lang)}",
@@ -819,7 +819,7 @@ private fun PillarCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            PillarEmblemAnimation(type = item.anim, size = 64.dp)
+            PillarEmblemAnimation(type = item.anim, size = 86.dp)
             Column(modifier = Modifier.weight(1f)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,

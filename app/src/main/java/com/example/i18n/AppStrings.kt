@@ -179,7 +179,30 @@ data class AppStrings(
     val adhkarInvalidatorsIntro: String,
     val adhkarPillarsIslam: String,
     val adhkarPillarsFaith: String,
-    val adhkarFuruTitle: String
+    val adhkarFuruTitle: String,
+    // Ahlulbayt & Ulul Azm Prophets
+    val ahlulbaytScreenTitle: String,
+    val ahlulbaytSubtitle: String,
+    val ahlulbaytCardDesc: String,
+    val ahlulbaytTabImams: String,
+    val ahlulbaytTabUlulAzm: String,
+    val ahlulbaytIntroTitle: String,
+    val ululAzmIntroTitle: String,
+    val tapToReadBio: String,
+    val listenBio: String,
+    val bioFatherLabel: String,
+    val bioMotherLabel: String,
+    val bioBirthPlaceLabel: String,
+    val bioBirthYearLabel: String,
+    val bioDeathLabel: String,
+    val bioBurialLabel: String,
+    val bioOverviewLabel: String,
+    val scriptureLabel: String,
+    val eraLabel: String,
+    val lessonLabel: String,
+    val allProphetsTab: String,
+    val allProphetsIntroTitle: String,
+    val birthPlaceShortLabel: String
 )
 
 fun stringsFor(language: AppLanguage): AppStrings = when (language) {
@@ -356,7 +379,29 @@ val ArabicStrings = AppStrings(
     adhkarInvalidatorsIntro = "هذه الأمور تُبطل الوضوء وفق الفقه الشيعي الجعفري، وعند حدوث أي منها يجب تجديد الوضوء (أو الغسل فيما يوجب الغسل).",
     adhkarPillarsIslam = "أركان الإسلام (5)",
     adhkarPillarsFaith = "أركان الإيمان (أصول الدين)",
-    adhkarFuruTitle = "فروع الدين العشرة"
+    adhkarFuruTitle = "فروع الدين العشرة",
+    ahlulbaytScreenTitle = "من هم أهل البيت وأولو العزم؟",
+    ahlulbaytSubtitle = "سيرة المعصومين الـ 14 والأنبياء الخمسة أولي العزم",
+    ahlulbaytCardDesc = "تعرّف على النبي ﷺ وفاطمة الزهراء (ع) والأئمة الاثني عشر إلى المهدي (عج) مع السيرة الكاملة، وقسم أولي العزم من الرسل",
+    ahlulbaytTabImams = "أهل البيت (14)",
+    ahlulbaytTabUlulAzm = "أولو العزم (5)",
+    ahlulbaytIntroTitle = "من هم أهل البيت (ع)؟",
+    ululAzmIntroTitle = "من هم أولو العزم من الرسل؟",
+    tapToReadBio = "اضغط لعرض السيرة الذاتية",
+    listenBio = "استمع للسيرة الذاتية",
+    bioFatherLabel = "اسم الأب",
+    bioMotherLabel = "اسم الأم",
+    bioBirthPlaceLabel = "مكان الولادة",
+    bioBirthYearLabel = "تاريخ وسنة الميلاد",
+    bioDeathLabel = "الوفاة / الاستشهاد",
+    bioBurialLabel = "مكان المرقد الشريف",
+    bioOverviewLabel = "نبذة عن حياته",
+    scriptureLabel = "الكتاب / الرسالة",
+    eraLabel = "العصر / الزمان",
+    lessonLabel = "الدرس المستفاد",
+    allProphetsTab = "الأنبياء (25)",
+    allProphetsIntroTitle = "الأنبياء من آدم إلى محمد (ع)",
+    birthPlaceShortLabel = "مكان الولادة"
 )
 
 val EnglishStrings = AppStrings(
@@ -527,7 +572,29 @@ val EnglishStrings = AppStrings(
     adhkarInvalidatorsIntro = "These actions invalidate Wudu in Shia Ja'fari fiqh. Renew your Wudu (or perform Ghusl where required).",
     adhkarPillarsIslam = "Pillars of Islam (5)",
     adhkarPillarsFaith = "Pillars of Faith (Usool)",
-    adhkarFuruTitle = "Ten Branches of Religion (Furu al-Deen)"
+    adhkarFuruTitle = "Ten Branches of Religion (Furu al-Deen)",
+    ahlulbaytScreenTitle = "Ahlulbayt & Ulul Azm Prophets",
+    ahlulbaytSubtitle = "14 Infallibles & 5 Prophets of Steadfastness",
+    ahlulbaytCardDesc = "Explore the biographies of Prophet Muhammad (s), Fatima (sa), the 12 Imams up to al-Mahdi (aj), and the 5 Ulul Azm prophets",
+    ahlulbaytTabImams = "Ahlulbayt (14)",
+    ahlulbaytTabUlulAzm = "Ulul Azm (5)",
+    ahlulbaytIntroTitle = "Who are Ahlulbayt (as)?",
+    ululAzmIntroTitle = "Who are Ulul Azm?",
+    tapToReadBio = "Tap to read biography",
+    listenBio = "Listen to biography",
+    bioFatherLabel = "Father",
+    bioMotherLabel = "Mother",
+    bioBirthPlaceLabel = "Birthplace",
+    bioBirthYearLabel = "Birth Date & Year",
+    bioDeathLabel = "Passing / Martyrdom",
+    bioBurialLabel = "Shrine / Resting Place",
+    bioOverviewLabel = "Biography Overview",
+    scriptureLabel = "Scripture / Message",
+    eraLabel = "Era",
+    lessonLabel = "Key Lesson",
+    allProphetsTab = "Prophets (25)",
+    allProphetsIntroTitle = "Prophets from Adam to Muhammad (as)",
+    birthPlaceShortLabel = "Birthplace"
 )
 
 val PersianStrings = AppStrings(
@@ -698,7 +765,29 @@ val PersianStrings = AppStrings(
     adhkarInvalidatorsIntro = "این موارد طبق فقه شیعه جعفری وضو را باطل می‌کنند و پس از آن‌ها باید وضو (یا غسل در موارد واجب) تجدید شود.",
     adhkarPillarsIslam = "ارکان اسلام (۵)",
     adhkarPillarsFaith = "اصول دین (۵)",
-    adhkarFuruTitle = "فروع دین ده‌گانه"
+    adhkarFuruTitle = "فروع دین ده‌گانه",
+    ahlulbaytScreenTitle = "اهل بیت و پیامبران اولوالعزم",
+    ahlulbaytSubtitle = "زندگی‌نامه ۱۴ معصوم و ۵ پیامبر اولوالعزم",
+    ahlulbaytCardDesc = "آشنایی با پیامبر اکرم (ص)، حضرت زهرا (س)، دوازده امام تا حضرت مهدی (عج) و پیامبران اولوالعزم با زندگی‌نامه کامل",
+    ahlulbaytTabImams = "اهل بیت (۱۴)",
+    ahlulbaytTabUlulAzm = "اولوالعزم (۵)",
+    ahlulbaytIntroTitle = "اهل بیت (ع) چه کسانی هستند؟",
+    ululAzmIntroTitle = "پیامبران اولوالعزم چه کسانی هستند؟",
+    tapToReadBio = "برای مشاهده زندگی‌نامه لمس کنید",
+    listenBio = "شنیدن زندگی‌نامه",
+    bioFatherLabel = "نام پدر",
+    bioMotherLabel = "نام مادر",
+    bioBirthPlaceLabel = "محل ولادت",
+    bioBirthYearLabel = "تاریخ و سال ولادت",
+    bioDeathLabel = "وفات / شهادت",
+    bioBurialLabel = "محل مرقد مطهر",
+    bioOverviewLabel = "خلاصه زندگی‌نامه",
+    scriptureLabel = "کتاب / رسالت",
+    eraLabel = "دوران",
+    lessonLabel = "درس اخلاقی",
+    allProphetsTab = "پیامبران (۲۵)",
+    allProphetsIntroTitle = "پیامبران از آدم تا محمد (ع)",
+    birthPlaceShortLabel = "محل ولادت"
 )
 
 val LocalAppStrings = staticCompositionLocalOf { ArabicStrings }

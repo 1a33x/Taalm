@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.dp
 import com.example.data.model.PrayerAnimType
 import com.example.data.model.WuduAnimType
@@ -71,8 +72,8 @@ fun WuduStepAnimation(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(210.dp)
-            .clip(RoundedCornerShape(22.dp))
+            .height(310.dp)
+            .clip(RoundedCornerShape(24.dp))
             .background(Brush.verticalGradient(listOf(bgTop, bgBottom)))
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
@@ -81,6 +82,7 @@ fun WuduStepAnimation(
             val cx = w / 2f
             val cy = h / 2f
 
+            scale(scale = 1.40f, pivot = Offset(cx, cy)) {
             // Ambient sparkling water rings in bottom background
             drawCircle(
                 color = water.copy(alpha = 0.14f),
@@ -275,6 +277,7 @@ fun WuduStepAnimation(
                     )
                 }
             }
+            }
         }
     }
 }
@@ -312,8 +315,8 @@ fun PrayerStepAnimation(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(210.dp)
-            .clip(RoundedCornerShape(22.dp))
+            .height(310.dp)
+            .clip(RoundedCornerShape(24.dp))
             .background(
                 Brush.verticalGradient(
                     listOf(
@@ -329,6 +332,7 @@ fun PrayerStepAnimation(
             val cx = w / 2f
             val floorY = h * 0.80f
 
+            scale(scale = 1.32f, pivot = Offset(cx, h * 0.55f)) {
             // Glowing subtle mihrab arch behind the praying figure
             val archPath = Path().apply {
                 moveTo(cx - 88f, floorY)
@@ -503,6 +507,7 @@ fun PrayerStepAnimation(
                         drawStarDot(Offset(sx, sy), 9f, gold)
                     }
                 }
+            }
             }
         }
     }

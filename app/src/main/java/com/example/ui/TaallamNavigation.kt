@@ -45,8 +45,10 @@ import com.example.R
 import com.example.audio.VOICE_PREVIEW_TEXT
 import com.example.data.local.SurahEntity
 import com.example.data.model.AdhkarSectionTab
+import com.example.data.model.AhlulbaytSectionTab
 import com.example.i18n.LocalAppStrings
 import com.example.ui.screens.AdhkarAndFiqhScreen
+import com.example.ui.screens.AhlulbaytAndProphetsScreen
 import com.example.ui.screens.ArabicKidsScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.QuizScreen
@@ -87,12 +89,13 @@ fun TaallamMainApp(
     var inSettings by rememberSaveable { mutableStateOf(false) }
     var inAdhkar by rememberSaveable { mutableStateOf(false) }
     var adhkarInitialTab by rememberSaveable { mutableStateOf(AdhkarSectionTab.MORNING_EVENING) }
+    var inAhlulbayt by rememberSaveable { mutableStateOf(false) }
 
-    androidx.compose.runtime.LaunchedEffect(voiceError, inSettings, inReader, inAdhkar) {
+    androidx.compose.runtime.LaunchedEffect(voiceError, inSettings, inReader, inAdhkar, inAhlulbayt) {
         val msg = voiceError
         if (!msg.isNullOrBlank()) {
             viewModel.clearVoiceError()
-            if (inSettings || inReader || inAdhkar) {
+            if (inSettings || inReader || inAdhkar || inAhlulbayt) {
                 android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_LONG).show()
             } else {
                 snackbarHostState.showSnackbar(
@@ -146,6 +149,21 @@ fun TaallamMainApp(
             onStopVoice = viewModel::stopSpeaking,
             onPopChime = viewModel::playPopChime,
             onSuccessChime = viewModel::playSuccessChime
+        )
+        return
+    }
+
+    if (inAhlulbayt) {
+        AhlulbaytAndProphetsScreen(
+            initialTab = AhlulbaytSectionTab.AHLULBAYT,
+            isSpeaking = isSpeaking,
+            isLoadingVoice = isLoadingVoice,
+            onBack = {
+                viewModel.stopSpeaking()
+                inAhlulbayt = false
+            },
+            onListenText = { text, locale -> viewModel.speak(text, locale) },
+            onStopVoice = viewModel::stopSpeaking
         )
         return
     }
@@ -302,6 +320,9 @@ fun TaallamMainApp(
                             onNavigateAdhkar = {
                                 adhkarInitialTab = AdhkarSectionTab.MORNING_EVENING
                                 inAdhkar = true
+                            },
+                            onNavigateAhlulbayt = {
+                                inAhlulbayt = true
                             },
                             onNavigateSettings = {
                                 viewModel.refreshCachedStorageAndQuizPool()
