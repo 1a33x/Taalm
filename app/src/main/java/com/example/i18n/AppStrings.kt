@@ -161,7 +161,25 @@ data class AppStrings(
     val preloadVoicesDone: String,
     val preloadingVoices: String,
     val stopVoice: String,
-    val loadingVoice: String
+    val loadingVoice: String,
+    // Adhkar, Ghusl, Tayammum, Invalidators & Pillars
+    val sectionAdhkarTitle: String,
+    val sectionAdhkarDesc: String,
+    val adhkarBadgeNew: String,
+    val adhkarTabMorningEvening: String,
+    val adhkarTabEnterExit: String,
+    val adhkarTabWakeSleep: String,
+    val adhkarTabGhusl: String,
+    val adhkarTabTayammum: String,
+    val adhkarTabInvalidators: String,
+    val adhkarTabPillars: String,
+    val adhkarCounterTap: String,
+    val adhkarCounterDone: String,
+    val adhkarReset: String,
+    val adhkarInvalidatorsIntro: String,
+    val adhkarPillarsIslam: String,
+    val adhkarPillarsFaith: String,
+    val adhkarFuruTitle: String
 )
 
 fun stringsFor(language: AppLanguage): AppStrings = when (language) {
@@ -321,7 +339,24 @@ val ArabicStrings = AppStrings(
     preloadVoicesDone = "تم حفظ أصوات جميع الحروف بدون إنترنت ✓",
     preloadingVoices = "جارٍ تحميل أصوات الحروف...",
     stopVoice = "إيقاف الصوت",
-    loadingVoice = "جارٍ التحضير..."
+    loadingVoice = "جارٍ التحضير...",
+    sectionAdhkarTitle = "الأذكار والغسل والتيمم والعقيدة",
+    sectionAdhkarDesc = "أذكار الصباح والمساء، الدخول والخروج، الاستيقاظ والنوم، غسل الجنابة، التيمم، مبطلات الوضوء، وأركان الإسلام والإيمان الشيعية بأنميشن لكل قسم",
+    adhkarBadgeNew = "قسم شامل بالأنميشن",
+    adhkarTabMorningEvening = "الصباح والمساء",
+    adhkarTabEnterExit = "الدخول والخروج",
+    adhkarTabWakeSleep = "الاستيقاظ والنوم",
+    adhkarTabGhusl = "غسل الجنابة",
+    adhkarTabTayammum = "التيمم",
+    adhkarTabInvalidators = "مبطلات الوضوء",
+    adhkarTabPillars = "الأركان والعقيدة",
+    adhkarCounterTap = "سبّح",
+    adhkarCounterDone = "تم ✓",
+    adhkarReset = "إعادة",
+    adhkarInvalidatorsIntro = "هذه الأمور تُبطل الوضوء وفق الفقه الشيعي الجعفري، وعند حدوث أي منها يجب تجديد الوضوء (أو الغسل فيما يوجب الغسل).",
+    adhkarPillarsIslam = "أركان الإسلام (5)",
+    adhkarPillarsFaith = "أركان الإيمان (أصول الدين)",
+    adhkarFuruTitle = "فروع الدين العشرة"
 )
 
 val EnglishStrings = AppStrings(
@@ -475,7 +510,24 @@ val EnglishStrings = AppStrings(
     preloadVoicesDone = "All 28 letter voices saved offline ✓",
     preloadingVoices = "Downloading letter voices...",
     stopVoice = "Stop Voice",
-    loadingVoice = "Loading..."
+    loadingVoice = "Loading...",
+    sectionAdhkarTitle = "Adhkar, Ghusl, Tayammum & Pillars",
+    sectionAdhkarDesc = "Morning/Evening, Enter/Exit, Wake/Sleep adhkar, Ghusl, Tayammum, Wudu invalidators & Shia Pillars with animations",
+    adhkarBadgeNew = "Animated Guide",
+    adhkarTabMorningEvening = "Morning & Evening",
+    adhkarTabEnterExit = "Enter & Exit",
+    adhkarTabWakeSleep = "Wake & Sleep",
+    adhkarTabGhusl = "Ghusl",
+    adhkarTabTayammum = "Tayammum",
+    adhkarTabInvalidators = "Invalidators",
+    adhkarTabPillars = "Pillars & Faith",
+    adhkarCounterTap = "Count",
+    adhkarCounterDone = "Done ✓",
+    adhkarReset = "Reset",
+    adhkarInvalidatorsIntro = "These actions invalidate Wudu in Shia Ja'fari fiqh. Renew your Wudu (or perform Ghusl where required).",
+    adhkarPillarsIslam = "Pillars of Islam (5)",
+    adhkarPillarsFaith = "Pillars of Faith (Usool)",
+    adhkarFuruTitle = "Ten Branches of Religion (Furu al-Deen)"
 )
 
 val PersianStrings = AppStrings(
@@ -629,7 +681,24 @@ val PersianStrings = AppStrings(
     preloadVoicesDone = "صدای تمام ۲۸ حرف برای آفلاین ذخیره شد ✓",
     preloadingVoices = "در حال دانلود صدای حروف...",
     stopVoice = "توقف صدا",
-    loadingVoice = "در حال بارگذاری..."
+    loadingVoice = "در حال بارگذاری...",
+    sectionAdhkarTitle = "اذکار، غسل، تیمم و اصول دین",
+    sectionAdhkarDesc = "اذکار صبح و شام، ورود و خروج، خواب و بیداری، غسل جنابت، تیمم، مبطلات وضو و ارکان اسلام و ایمان شیعه با انیمیشن",
+    adhkarBadgeNew = "راهنمای انیمیشنی",
+    adhkarTabMorningEvening = "صبح و شام",
+    adhkarTabEnterExit = "ورود و خروج",
+    adhkarTabWakeSleep = "بیداری و خواب",
+    adhkarTabGhusl = "غسل جنابت",
+    adhkarTabTayammum = "تیمم",
+    adhkarTabInvalidators = "مبطلات وضو",
+    adhkarTabPillars = "ارکان و عقاید",
+    adhkarCounterTap = "شمارش",
+    adhkarCounterDone = "تمام ✓",
+    adhkarReset = "شروع مجدد",
+    adhkarInvalidatorsIntro = "این موارد طبق فقه شیعه جعفری وضو را باطل می‌کنند و پس از آن‌ها باید وضو (یا غسل در موارد واجب) تجدید شود.",
+    adhkarPillarsIslam = "ارکان اسلام (۵)",
+    adhkarPillarsFaith = "اصول دین (۵)",
+    adhkarFuruTitle = "فروع دین ده‌گانه"
 )
 
 val LocalAppStrings = staticCompositionLocalOf { ArabicStrings }

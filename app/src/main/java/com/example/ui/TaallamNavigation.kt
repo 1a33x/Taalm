@@ -44,7 +44,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.audio.VOICE_PREVIEW_TEXT
 import com.example.data.local.SurahEntity
+import com.example.data.model.AdhkarSectionTab
 import com.example.i18n.LocalAppStrings
+import com.example.ui.screens.AdhkarAndFiqhScreen
 import com.example.ui.screens.ArabicKidsScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.QuizScreen
@@ -83,12 +85,14 @@ fun TaallamMainApp(
     var currentTab by rememberSaveable { mutableStateOf(MainTab.HOME) }
     var inReader by rememberSaveable { mutableStateOf(false) }
     var inSettings by rememberSaveable { mutableStateOf(false) }
+    var inAdhkar by rememberSaveable { mutableStateOf(false) }
+    var adhkarInitialTab by rememberSaveable { mutableStateOf(AdhkarSectionTab.MORNING_EVENING) }
 
-    androidx.compose.runtime.LaunchedEffect(voiceError, inSettings, inReader) {
+    androidx.compose.runtime.LaunchedEffect(voiceError, inSettings, inReader, inAdhkar) {
         val msg = voiceError
         if (!msg.isNullOrBlank()) {
             viewModel.clearVoiceError()
-            if (inSettings || inReader) {
+            if (inSettings || inReader || inAdhkar) {
                 android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_LONG).show()
             } else {
                 snackbarHostState.showSnackbar(
@@ -125,6 +129,23 @@ fun TaallamMainApp(
                 inSettings = false
                 onReplaySplash()
             }
+        )
+        return
+    }
+
+    if (inAdhkar) {
+        AdhkarAndFiqhScreen(
+            initialTab = adhkarInitialTab,
+            isSpeaking = isSpeaking,
+            isLoadingVoice = isLoadingVoice,
+            onBack = {
+                viewModel.stopSpeaking()
+                inAdhkar = false
+            },
+            onListenText = { text, locale -> viewModel.speak(text, locale) },
+            onStopVoice = viewModel::stopSpeaking,
+            onPopChime = viewModel::playPopChime,
+            onSuccessChime = viewModel::playSuccessChime
         )
         return
     }
@@ -278,6 +299,10 @@ fun TaallamMainApp(
                             onNavigateWorship = { currentTab = MainTab.WORSHIP },
                             onNavigateArabic = { currentTab = MainTab.ARABIC },
                             onNavigateQuiz = { currentTab = MainTab.QUIZ },
+                            onNavigateAdhkar = {
+                                adhkarInitialTab = AdhkarSectionTab.MORNING_EVENING
+                                inAdhkar = true
+                            },
                             onNavigateSettings = {
                                 viewModel.refreshCachedStorageAndQuizPool()
                                 inSettings = true
@@ -306,7 +331,11 @@ fun TaallamMainApp(
                             onMarkWuduStep = viewModel::markWuduStep,
                             onResetWudu = viewModel::resetWudu,
                             onMarkPrayerStep = viewModel::markPrayerStep,
-                            onResetPrayer = viewModel::resetPrayer
+                            onResetPrayer = viewModel::resetPrayer,
+                            onOpenAdhkarTab = { tab ->
+                                adhkarInitialTab = tab
+                                inAdhkar = true
+                            }
                         )
 
                         MainTab.ARABIC -> ArabicKidsScreen(

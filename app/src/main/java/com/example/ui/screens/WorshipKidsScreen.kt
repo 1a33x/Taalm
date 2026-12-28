@@ -38,6 +38,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -69,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.R
+import com.example.data.model.AdhkarSectionTab
 import com.example.data.model.ShiaWorshipContent
 import com.example.data.model.WorshipStep
 import com.example.i18n.AppLanguage
@@ -98,6 +100,7 @@ fun WorshipKidsScreen(
     onResetWudu: () -> Unit,
     onMarkPrayerStep: (Int) -> Unit,
     onResetPrayer: () -> Unit,
+    onOpenAdhkarTab: (AdhkarSectionTab) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val strings = LocalAppStrings.current
@@ -173,6 +176,39 @@ fun WorshipKidsScreen(
                         ) {
                             Text(label, maxLines = 1, fontSize = 12.sp)
                         }
+                    }
+                }
+            }
+
+            // Quick shortcuts to Ghusl, Tayammum & Wudu Invalidators (animated guides)
+            item {
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(vertical = 2.dp)
+                ) {
+                    item {
+                        FilterChip(
+                            selected = false,
+                            onClick = { onOpenAdhkarTab(AdhkarSectionTab.GHUSL) },
+                            label = { Text(strings.adhkarTabGhusl, fontSize = 12.sp) },
+                            modifier = Modifier.height(48.dp).testTag("worship_shortcut_ghusl")
+                        )
+                    }
+                    item {
+                        FilterChip(
+                            selected = false,
+                            onClick = { onOpenAdhkarTab(AdhkarSectionTab.TAYAMMUM) },
+                            label = { Text(strings.adhkarTabTayammum, fontSize = 12.sp) },
+                            modifier = Modifier.height(48.dp).testTag("worship_shortcut_tayammum")
+                        )
+                    }
+                    item {
+                        FilterChip(
+                            selected = false,
+                            onClick = { onOpenAdhkarTab(AdhkarSectionTab.INVALIDATORS) },
+                            label = { Text(strings.adhkarTabInvalidators, fontSize = 12.sp) },
+                            modifier = Modifier.height(48.dp).testTag("worship_shortcut_invalidators")
+                        )
                     }
                 }
             }
